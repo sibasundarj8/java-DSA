@@ -34,59 +34,57 @@ public class Graph_Length_of_Longest_Cycle_in_a_Graph {
     /// main Method
     public static void main(String[] args) {
         int V = 12;
-        int[][] edges = {
-                {0, 5},
-                {1, 0},
-                {2, 4},
-                {3, 1},
-                {4, 6},
-                {5, 6},
-                {6, 3}
-        };
+        ArrayList<ArrayList<Integer>> adj = new ArrayList<>();
+        adj.add(new ArrayList<>(List.of(5)));
+        adj.add(new ArrayList<>(List.of(0)));
+        adj.add(new ArrayList<>(List.of(4)));
+        adj.add(new ArrayList<>(List.of(1)));
+        adj.add(new ArrayList<>(List.of(6)));
+        adj.add(new ArrayList<>(List.of(6)));
+        adj.add(new ArrayList<>(List.of(3)));
 
-        System.out.println("Longest Cycle in this graph: " + longestCycle(V, edges));
+        System.out.println("Longest Cycle in this graph: " + longestCycle(adj));
     }
 
     /// Solution
-    static int longestCycle(int V, int[][] edges) {
-        // it will work like an adjacency list of functional graph.
+    static int longestCycle(ArrayList<ArrayList<Integer>> adj) {
+        // code here
+        int V = adj.size();
         int[] next = new int[V];
-        Arrays.fill(next, -1);
-
-        for (int[] edge : edges) {
-            next[edge[0]] = edge[1];
-        }
-
-        int maxLength = -1;
-        int[] traverseId = new int[V];
-        int[] visited = new int[V];
-        Arrays.fill(visited, -1);
 
         for (int i = 0; i < V; i++) {
-            if (visited[i] == -1) {
-                int length = getCycleLength(i, next, visited, traverseId);
-                maxLength = Math.max(length, maxLength);
+            ArrayList<Integer> list = adj.get(i);
+            next[i] = (list.isEmpty()) ? -1 : list.get(0);
+        }
+
+        int maxLen = -1;
+        int idx = 1;
+        int[] dist = new int[V];
+        int[] path = new int[V];
+
+        for (int i = 0; i < V; i++) {
+            if (path[i] == 0) {
+                int u = i;
+                int v = next[u];
+                dist[u] = 1;
+                path[u] = idx;
+
+                while (v != -1 && path[v] == 0) {
+                    dist[v] = dist[u] + 1;
+                    path[v] = idx;
+                    u = v;
+                    v = next[v];
+                }
+
+                if (v != -1 && path[v] == idx) {
+                    int len = dist[u] - dist[v] + 1;
+                    maxLen = Math.max(maxLen, len);
+                }
+
+                idx++;
             }
         }
 
-        return maxLength;
-    }
-
-    private static int getCycleLength(int start, int[] next, int[] visited, int[] traverseId) {
-        // traverse like a linked-list.
-        int temp = start;
-        visited[temp] = 0;
-        traverseId[temp] = start;
-
-        while (next[temp] != -1 && visited[next[temp]] == -1) {
-
-            visited[next[temp]] = visited[temp] + 1;
-            traverseId[next[temp]] = start;
-
-            temp = next[temp];
-        }
-
-        // if temp exists in same path then return length otherwise no cycle found.
-        return (next[temp] != -1 && traverseId[next[temp]] == start) ? visited[temp] - visited[next[temp]] + 1 : -1;
+        return maxLen;
     }
 }
